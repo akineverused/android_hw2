@@ -10,11 +10,16 @@ import com.example.foodgram.data.local.RecipeRatingEntity
 import com.example.foodgram.model.Recipe
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import com.example.foodgram.model.toRecipe
+import com.example.foodgram.model.ApiRecipe
+import com.example.foodgram.data.remote.RecipeApiService
+import com.example.foodgram.model.RecipeRequest
 
 class RecipeRepository(
     private val recipeDao: RecipeDao,
     private val interactionDao: RecipeInteractionDao,
-    private val ratingDao: RecipeRatingDao
+    private val ratingDao: RecipeRatingDao,
+    private val apiService: RecipeApiService
 ) {
 
     fun getAllRecipes(): Flow<List<Recipe>> {
@@ -124,4 +129,9 @@ class RecipeRepository(
             }
         }
     }
+
+    suspend fun getRemoteRecipes(): List<Recipe> {
+        return apiService.getRecipes().recipes.map { it.toRecipe() }
+    }
+
 }

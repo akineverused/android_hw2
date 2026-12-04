@@ -34,6 +34,7 @@ import com.example.foodgram.ui.theme.main.MainViewModel
 import com.example.foodgram.ui.theme.main.MainViewModelFactory
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.ui.unit.dp
+import com.example.foodgram.data.remote.RetrofitClient
 
 @Composable
 fun AppNavigation() {
@@ -46,7 +47,8 @@ fun AppNavigation() {
         RecipeRepository(
             recipeDao = database.recipeDao(),
             interactionDao = database.recipeInteractionDao(),
-            ratingDao = database.recipeRatingDao()
+            ratingDao = database.recipeRatingDao(),
+            apiService = RetrofitClient.api
         )
     }
 

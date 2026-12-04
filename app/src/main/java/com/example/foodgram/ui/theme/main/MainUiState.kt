@@ -16,5 +16,22 @@ data class MainUiState(
     val averageRating: Double? = null,
     val ratingCount: Int = 0,
     val userRating: Int? = null,
-    val ratingSummaries: Map<Int, Pair<Double?, Int>> = emptyMap()
+    val ratingSummaries: Map<Int, Pair<Double?, Int>> = emptyMap(),
+
+    val remoteRecipesState: RemoteRecipesState = RemoteRecipesState.Idle
 )
+
+sealed class RemoteRecipesState {
+
+    object Idle : RemoteRecipesState()
+
+    object Loading : RemoteRecipesState()
+
+    data class Success(
+        val recipes: List<Recipe>
+    ) : RemoteRecipesState()
+
+    data class Error(
+        val message: String
+    ) : RemoteRecipesState()
+}

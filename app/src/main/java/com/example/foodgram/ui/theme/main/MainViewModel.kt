@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.CancellationException
 
 class MainViewModel(
     private val repository: RecipeRepository
@@ -28,6 +29,7 @@ class MainViewModel(
     init {
         viewModelScope.launch {
             repository.seedInitialRecipes(DummyData.sampleRecipes)
+            loadRemoteRecipes()
         }
 
         viewModelScope.launch {
@@ -66,6 +68,37 @@ class MainViewModel(
             repository.getAllRatingSummaries().collect { summaries ->
                 _uiState.update {
                     it.copy(ratingSummaries = summaries)
+                }
+            }
+        }
+    }
+
+
+    fun loadRemoteRecipes() {
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(remoteRecipesState = RemoteRecipesState.Loading)
+            }
+
+            try {
+                val recipes = repository.getRemoteRecipes()
+
+                _uiState.update {
+                    it.copy(
+                        remoteRecipesState = RemoteRecipesState.Success(recipes)
+                    )
+                }
+
+                applyFilters()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        remoteRecipesState = RemoteRecipesState.Error(
+                            e.message ?: "Не удалось загрузить рецепты"
+                        )
+                    )
                 }
             }
         }
@@ -161,6 +194,12 @@ class MainViewModel(
 
     private fun applyFilters() {
         val state = _uiState.value
+        val remoteRecipes = when (val remoteState = state.remoteRecipesState) {
+            is RemoteRecipesState.Success -> remoteState.recipes
+            else -> emptyList()
+        }
+
+        val combinedRecipes = (state.allRecipes + remoteRecipes).shuffled()
 
         val query = state.searchQuery.trim().lowercase()
         val category = state.selectedCategory
@@ -171,7 +210,7 @@ class MainViewModel(
                     category != "Все" ||
                     maxCookingTime != null
 
-        val filtered = state.allRecipes.filter { recipe ->
+        val filtered = combinedRecipes.filter { recipe ->
 
             val matchesQuery =
                 query.isBlank() ||

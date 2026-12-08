@@ -22,24 +22,31 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.example.foodgram.ui.theme.components.DeleteSwipeDirection
 import com.example.foodgram.ui.theme.components.ProfileRecipeCard
 import com.example.foodgram.ui.theme.components.RecipeDetailBottomSheet
 import com.example.foodgram.ui.theme.components.SwipeToDeleteRecipeCard
 import com.example.foodgram.ui.theme.main.MainViewModel
+import com.example.foodgram.ui.theme.main.RemoteRecipesState
 
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
 fun UserProfileScreen(
     userId: String,
     navController: NavController,
-    viewModel: MainViewModel = viewModel()
+    viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val userRecipes = uiState.allRecipes.filter { recipe ->
+    val remoteRecipes = when (val state = uiState.remoteRecipesState) {
+        is RemoteRecipesState.Success -> state.recipes
+        else -> emptyList()
+    }
+
+    val allRecipes = uiState.allRecipes + remoteRecipes
+
+    val userRecipes = allRecipes.filter { recipe ->
         recipe.authorId == userId
     }
 
@@ -90,7 +97,7 @@ fun UserProfileScreen(
                 ) {
                     items(
                         items = userRecipes,
-                        key = { recipe -> recipe.id }
+                        key = { recipe -> "${recipe.authorId}_${recipe.id}" }
                     ) { recipe ->
                         val isSaved = uiState.savedRecipes.any {
                             it.id == recipe.id

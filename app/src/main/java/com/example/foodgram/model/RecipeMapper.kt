@@ -3,14 +3,14 @@ package com.example.foodgram.model
 fun ApiRecipe.toRecipe(): Recipe {
     return Recipe(
         id = id,
-        title = name,
-        category = cuisine,
-        cookingTimeMinutes = prepTimeMinutes + cookTimeMinutes,
-        description = instructions.joinToString("\n"),
+        title = title,
+        description = description,
         ingredients = ingredients,
         instructions = instructions,
+        cookingTimeMinutes = prepTimeMinutes + cookTimeMinutes,
+        category = category,
         imageUrl = image,
-        authorId = "dummyjson",
-        authorName = "DummyJSON"
+        authorId = authorId,
+        authorName = authorName
     )
 }

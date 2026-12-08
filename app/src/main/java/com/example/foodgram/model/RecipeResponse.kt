@@ -9,11 +9,14 @@ data class RecipeResponse(
 
 data class ApiRecipe(
     val id: Int,
-    val name: String,
+    val title: String,
+    val description: String,
     val ingredients: List<String>,
     val instructions: List<String>,
     val prepTimeMinutes: Int,
     val cookTimeMinutes: Int,
-    val cuisine: String,
-    val image: String
+    val category: String,
+    val image: String,
+    val authorId: String,
+    val authorName: String
 )
